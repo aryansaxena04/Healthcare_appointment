@@ -1,7 +1,7 @@
-import { prisma } from '../config/prisma';
-import { AppError } from '../utils/errors';
-import { generateAccessToken, generateRefreshToken, verifyToken } from '../utils/jwt';
-import { storeGoogleTokens, getGoogleAuthUrl } from '../notifications/calendar.service';
+import { prisma } from '../../config/prisma';
+import { AppError } from '../../utils/errors';
+import { generateAccessToken, generateRefreshToken, verifyToken } from '../../utils/jwt';
+import { storeGoogleTokens } from '../notifications/calendar.service';
 import bcrypt from 'bcryptjs';
 
 export async function registerUser(data: {
@@ -87,7 +87,8 @@ export async function refreshAccessToken(refreshToken: string) {
 }
 
 export async function getGoogleAuthUrl(state?: string) {
-  return getGoogleAuthUrl(state);
+  const { getGoogleAuthUrl: getAuthUrl } = await import('../notifications/calendar.service');
+  return getAuthUrl(state);
 }
 
 export async function handleGoogleCallback(code: string, userId: string) {
@@ -98,7 +99,7 @@ export async function handleGoogleCallback(code: string, userId: string) {
 
 async function getTokensFromCode(code: string) {
   const { google } = await import('googleapis');
-  const { config } = await import('../config');
+  const { config } = await import('../../config');
 
   const oauth2Client = new google.auth.OAuth2(
     config.google.clientId,
@@ -107,7 +108,17 @@ async function getTokensFromCode(code: string) {
   );
 
   const { tokens } = await oauth2Client.getToken(code);
-  return tokens;
+  
+  if (!tokens.access_token) {
+    throw new Error('No access token received from Google');
+  }
+
+  return {
+    access_token: tokens.access_token,
+    refresh_token: tokens.refresh_token ?? undefined,
+    expiry_date: tokens.expiry_date ?? undefined,
+    scope: tokens.scope,
+  };
 }
 
 export async function getCurrentUser(userId: string) {
@@ -147,7 +158,7 @@ export async function updatePatientProfile(userId: string, data: {
   address?: string;
   emergencyContact?: string;
   medicalHistory?: string;
-  preferences?: Record<string, unknown>;
+  preferences?: any;
 }) {
   const patient = await prisma.patient.findUnique({ where: { userId } });
   if (!patient) {

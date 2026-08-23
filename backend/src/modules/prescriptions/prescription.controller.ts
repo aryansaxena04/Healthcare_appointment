@@ -40,7 +40,8 @@ export const getMyPrescriptions = [
   validate(paginationSchema),
   asyncHandler(async (req: Request, res: Response) => {
     const user = req.user!;
-    const patient = await (await import('../../config/prisma')).prisma.patient.findUnique({ where: { userId: user.id } });
+    const { prisma } = await import('../../config/prisma');
+    const patient = await prisma.patient.findUnique({ where: { userId: user.id } });
     if (!patient) {
       throw new AppError('Patient profile not found', 404, 'PATIENT_NOT_FOUND');
     }

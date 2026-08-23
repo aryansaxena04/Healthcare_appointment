@@ -1,4 +1,4 @@
-import { prisma } from '../config/prisma';
+import { prisma } from '../../config/prisma';
 import { sendEmail } from './email.service';
 import {
   generateBookingConfirmationEmail,
@@ -10,7 +10,7 @@ import {
   generatePostVisitSummaryReadyEmail,
 } from './email.service';
 import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from './calendar.service';
-import { AppError } from '../utils/errors';
+import { AppError } from '../../utils/errors';
 import { NotificationType, NotificationChannel, NotificationStatus } from '@prisma/client';
 
 interface NotificationData {
@@ -31,7 +31,7 @@ async function createNotification(data: NotificationData) {
       status: NotificationStatus.PENDING,
       subject: data.subject,
       content: data.html,
-      metadata: data.metadata,
+      metadata: data.metadata as any,
     },
   });
 }

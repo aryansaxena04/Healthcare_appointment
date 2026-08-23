@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { AppError, isAppError } from './errors';
 
 export function asyncHandler(
-  fn: (req: Request, res: Response, next: NextFunction) => Promise<void>
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<any>
 ) {
   return (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(fn(req, res, next)).catch(next);
@@ -30,7 +30,7 @@ export function errorHandler(
 
   // Prisma errors
   if (err.name === 'PrismaClientKnownRequestError') {
-    const prismaErr = err as { code: string; meta?: { target?: string[] } };
+    const prismaErr = err as unknown as { code: string; meta?: { target?: string[] } };
     if (prismaErr.code === 'P2002') {
       const field = prismaErr.meta?.target?.[0] || 'field';
       return res.status(409).json({
@@ -54,7 +54,7 @@ export function errorHandler(
 
   // Zod validation errors
   if (err.name === 'ZodError') {
-    const zodErr = err as { errors: Array<{ path: (string | number)[]; message: string }> };
+    const zodErr = err as unknown as { errors: Array<{ path: (string | number)[]; message: string }> };
     return res.status(400).json({
       success: false,
       error: {

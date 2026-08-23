@@ -1,11 +1,13 @@
-import { prisma } from '../config/prisma';
-import { AppError } from '../utils/errors';
-import { generatePreVisitSummary, getPreVisitPrompt } from '../llm/llm.service';
+import { prisma } from '../../config/prisma';
+import { AppError } from '../../utils/errors';
+import { generatePreVisitSummary, generatePostVisitSummary, getPreVisitPrompt, getPostVisitPrompt } from '../llm/llm.service';
 import {
   sendBookingConfirmation,
   sendAppointmentReminder,
   sendCancellationNotification,
   sendDoctorLeaveNotification,
+  sendPreVisitSummaryReady,
+  sendPostVisitSummaryReady,
 } from '../notifications/notification.service';
 import {
   createCalendarEvent,

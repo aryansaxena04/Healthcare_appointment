@@ -7,7 +7,7 @@ export const redis =
   globalForRedis.redis ||
   new Redis(config.redis.url, {
     maxRetriesPerRequest: 3,
-    retryDelayOnFailover: 100,
+    retryStrategy: (times) => Math.min(times * 100, 3000),
     enableReadyCheck: true,
     lazyConnect: true,
   });

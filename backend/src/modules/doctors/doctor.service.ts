@@ -1,5 +1,5 @@
-import { prisma } from '../config/prisma';
-import { AppError } from '../utils/errors';
+import { prisma } from '../../config/prisma';
+import { AppError } from '../../utils/errors';
 import {
   sendDoctorLeaveNotification,
   sendAppointmentReminder,

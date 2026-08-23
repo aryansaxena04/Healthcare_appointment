@@ -1,6 +1,6 @@
 import Groq from 'groq-sdk';
-import { config } from '../config';
-import { AppError } from '../utils/errors';
+import { config } from '../../config';
+import { AppError } from '../../utils/errors';
 
 const groq = new Groq({ apiKey: config.groq.apiKey });
 

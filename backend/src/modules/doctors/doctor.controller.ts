@@ -172,19 +172,20 @@ export const getAllDoctors = [
         parseInt(page as string) || 1,
         parseInt(limit as string) || 20
       );
-    } else {
-      // Get all doctors with pagination
-      const [doctors, total] = await Promise.all([
-        (await import('../../config/prisma')).prisma.doctor.findMany({
-          include: { user: true },
-          orderBy: { createdAt: 'desc' },
-          skip: (parseInt(page as string) - 1) * parseInt(limit as string),
-          take: parseInt(limit as string),
-        }),
-        (await import('../../config/prisma')).prisma.doctor.count(),
-      ]);
-      result = { doctors, total, page: parseInt(page as string) || 1, limit: parseInt(limit as string) || 20, totalPages: Math.ceil(total / parseInt(limit as string)) };
-    }
+} else {
+        // Get all doctors with pagination
+        const { prisma } = await import('../../config/prisma');
+        const [doctors, total] = await Promise.all([
+          prisma.doctor.findMany({
+            include: { user: true },
+            orderBy: { createdAt: 'desc' },
+            skip: (parseInt(page as string) - 1) * parseInt(limit as string),
+            take: parseInt(limit as string),
+          }),
+          prisma.doctor.count(),
+        ]);
+        result = { doctors, total, page: parseInt(page as string) || 1, limit: parseInt(limit as string) || 20, totalPages: Math.ceil(total / parseInt(limit as string)) };
+      }
     res.json({ success: true, data: result });
   }),
 ];

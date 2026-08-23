@@ -1,5 +1,5 @@
-import { prisma } from '../config/prisma';
-import { AppError } from '../utils/errors';
+import { prisma } from '../../config/prisma';
+import { AppError } from '../../utils/errors';
 import { sendMedicationReminder } from '../notifications/notification.service';
 import { AppointmentStatus } from '@prisma/client';
 
@@ -40,7 +40,7 @@ export async function createPrescription(data: {
       appointmentId: data.appointmentId,
       patientId: appointment.patientId,
       doctorId: appointment.doctorId,
-      medications: data.medications,
+      medications: data.medications as any,
       followUpDate: data.followUpDate,
       followUpNotes: data.followUpNotes,
     },

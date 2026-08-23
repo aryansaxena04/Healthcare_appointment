@@ -1,9 +1,11 @@
-import { Worker, Job } from 'bullmq';
+import { Worker, Job, Queue } from 'bullmq';
 import { redis } from '../config/redis';
 import { processPendingNotifications } from '../modules/notifications/notification.service';
 import { sendPendingMedicationReminders } from '../modules/prescriptions/prescription.service';
 import { cleanupExpiredHolds } from '../modules/appointments/slot-hold.service';
 import { config } from '../config';
+
+const notificationQueue = new Queue('notifications', { connection: redis });
 
 const notificationWorker = new Worker(
   'notifications',
@@ -40,21 +42,21 @@ notificationWorker.on('error', (err) => {
 // Schedule recurring jobs
 async function scheduleJobs() {
   // Process pending notifications every 30 seconds
-  await notificationWorker.add(
+  await notificationQueue.add(
     'process-notifications',
     {},
     { repeat: { every: 30000 }, removeOnComplete: 100, removeOnFail: 50 }
   );
 
   // Send medication reminders every minute
-  await notificationWorker.add(
+  await notificationQueue.add(
     'medication-reminders',
     {},
     { repeat: { every: 60000 }, removeOnComplete: 100, removeOnFail: 50 }
   );
 
   // Cleanup expired slot holds every 5 minutes
-  await notificationWorker.add(
+  await notificationQueue.add(
     'cleanup-holds',
     {},
     { repeat: { every: 300000 }, removeOnComplete: 50, removeOnFail: 20 }
@@ -65,4 +67,4 @@ async function scheduleJobs() {
 
 scheduleJobs().catch(console.error);
 
-export { notificationWorker };
+export { notificationWorker, notificationQueue };

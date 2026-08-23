@@ -1,6 +1,6 @@
-import { redis } from '../config/redis';
-import { config } from '../config';
-import { AppError } from '../utils/errors';
+import { redis } from '../../config/redis';
+import { config } from '../../config';
+import { AppError } from '../../utils/errors';
 
 const SLOT_HOLD_PREFIX = 'slot-hold:';
 const SLOT_HOLD_TTL = config.slotHold.ttlMinutes * 60; // seconds

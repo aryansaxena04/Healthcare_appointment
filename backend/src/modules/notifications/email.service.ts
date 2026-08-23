@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
-import { config } from '../config';
-import { AppError } from '../utils/errors';
+import { config } from '../../config';
+import { AppError } from '../../utils/errors';
 
 const transporter = nodemailer.createTransport({
   host: config.email.host,

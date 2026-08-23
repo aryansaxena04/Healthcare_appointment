@@ -1,7 +1,7 @@
 import { google, calendar_v3 } from 'googleapis';
-import { config } from '../config';
-import { AppError } from '../utils/errors';
-import { prisma } from '../config/prisma';
+import { config } from '../../config';
+import { AppError } from '../../utils/errors';
+import { prisma } from '../../config/prisma';
 
 const oauth2Client = new google.auth.OAuth2(
   config.google.clientId,
